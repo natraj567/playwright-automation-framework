@@ -43,6 +43,45 @@ export class UserManagementLocators {
     }
 
     get successMessage() {
-        return this.page.getByText('Successfully Saved');
+        return this.page.getByText(/Successfully (Saved|Updated)/);
     }
+
+    get formLoader() {
+        return this.page.locator('.oxd-form-loader');
+    }
+
+    get searchButton() {
+        return this.page.getByRole('button', { name: 'Search' });
+    }
+
+    get employeeFirstName() {
+        return this.page
+            .locator('div.oxd-input-group')
+            .filter({ hasText: 'Employee Name' })
+            .locator('input');
+    }
+
+    get employeeRows() {
+        return this.page.locator('.oxd-table-row');
+    }
+
+    get employeeEditButton() {
+        return this.page.locator(
+            'button.oxd-icon-button.oxd-table-cell-action-space'
+        ).first();
+    }
+
+    getAutoSuggestionDropDown(employeeName: string) {
+        return this.page
+            .locator('.oxd-autocomplete-option')
+            .filter({ hasText: employeeName });
+    }
+
+ get saveButtons() {
+    return this.page
+        .locator('form.oxd-form')
+        .locator('.oxd-form-actions')
+        .getByRole('button', { name: 'Save', exact: true })
+        .first();
+}
 }

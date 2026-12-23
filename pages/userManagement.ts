@@ -35,6 +35,11 @@ export class UserManagementPage {
 
     async searchEmployee(empNumber: string): Promise<void> {
         await this.userLocators.pimMenu.click();
+
+        await expect(this.userLocators.employeeId).toBeVisible({
+            timeout: 60000
+        });
+        
         await this.userLocators.employeeId.fill(empNumber);
         await this.userLocators.searchButton.click();
     }

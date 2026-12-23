@@ -23,24 +23,45 @@ jobs:
       ORANGEHRM_API_TOKEN: ${{ secrets.ORANGEHRM_API_TOKEN }}
 
     steps:
+
+      # Step 1: Checkout repository
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # Step 2: Setup Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: lts/*
           cache: npm
 
+      # Step 3: Install dependencies
       - name: Install dependencies
         run: npm ci
 
+      # Step 4: Install Playwright browsers
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps chromium
 
+      # Step 5: Run all API tests
       - name: Run All API Tests
         run: npx playwright test tests/api --workers=1
 
+      # Step 6: Verify generated employee data
+      - name: Verify Generated Employee JSON
+        if: always()
+        run: |
+          echo "Checking generated employee JSON..."
+
+          if [ -f test-data/generatedEmployee.json ]; then
+            echo "Generated employee JSON found."
+            echo "File exists and is available."
+          else
+            echo "Generated employee JSON not found."
+            echo "Check whether POST API completed successfully."
+          fi
+
+      # Step 7: Upload Playwright report
       - name: Upload Playwright Report
         if: always()
         uses: actions/upload-artifact@v4

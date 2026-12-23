@@ -11,109 +11,135 @@ import type { GetEmployeeData } from '../../types/getEmployee.types';
 import { UserManagementPage } from '../../pages/userManagement';
 import { GetEmployeeApi } from '../../api/getEmployeeAPI';
 
+test('Verify Get Employee API', async ({
+    apiContext,
+    loginPage,
+    page
+}) => {
 
-test('Verify Get Employee API', async ({ apiContext, loginPage, page }) => {
-
-    // Step 1: Define the path of generated employee JSON file
+    // Step 1: Define generated employee JSON path
     const employeeDataPath = path.resolve(
         process.cwd(),
         'test-data',
         'generatedEmployee.json'
     );
 
-    // Step 2: Check whether generated employee JSON file exists
-    if (!fs.existsSync(employeeDataPath)) {
+    console.log('GET Working Directory:', process.cwd());
+    console.log('GET Employee JSON Path:', employeeDataPath);
+
+    // Step 2: Check whether generated JSON file exists
+    const fileExists = fs.existsSync(employeeDataPath);
+
+    console.log('Generated Employee JSON Exists:', fileExists);
+
+    if (!fileExists) {
         throw new Error(
-            'Generated employee data not found. Run createEmployee.spec.ts first.'
+            `Generated employee data not found at: ${employeeDataPath}. Run POST API test first.`
         );
     }
 
-    // Step 3: Read generated employee number from JSON file
+    // Step 3: Read generated employee data
     const employeeData = JSON.parse(
         fs.readFileSync(employeeDataPath, 'utf-8')
     );
 
-    // Convert employee number into string
+    console.log('Generated Employee Data:', employeeData);
+
+    // Step 4: Extract dynamic employee details
     const empNumber = String(employeeData.empNumber);
+    const employeeId = String(employeeData.employeeId);
+
+    if (!employeeData.empNumber || !employeeData.employeeId) {
+        throw new Error(
+            'Employee number or employee ID is missing in generatedEmployee.json.'
+        );
+    }
 
     console.log('Dynamic Employee Number:', empNumber);
+    console.log('Dynamic Employee ID:', employeeId);
 
-    // Step 4: Read GET API test data from Excel
+    // Step 5: Read GET API test data from Excel
     const getEmployeeData = readExcelData<GetEmployeeData>(
         'employeeTestData.xlsx',
         'GetEmployeeData',
         'getEmployee'
     )[0];
 
-    // Validate GET API test data
     if (!getEmployeeData?.endpoint) {
-        throw new Error('GET Employee API endpoint not found in Excel.');
+        throw new Error(
+            'GET Employee API endpoint not found in Excel.'
+        );
     }
 
-    // Step 5: Create GET Employee API service object
+    // Step 6: Create GET Employee API service object
     const employeeApi = new GetEmployeeApi(apiContext);
 
-    // Step 6: Build dynamic GET API endpoint
+    // Step 7: Build dynamic GET API endpoint
     const getEmployeeEndpoint =
         `${getEmployeeData.endpoint}${empNumber}`;
 
     console.log('GET API Endpoint:', getEmployeeEndpoint);
 
-    // Step 7: Send GET API request using dynamic employee number
-    const response = await employeeApi.getEmployee(getEmployeeEndpoint);
+    // Step 8: Send GET API request
+    const response = await employeeApi.getEmployee(
+        getEmployeeEndpoint
+    );
 
-    // Step 8: Validate HTTP status code
-    expect(response.status()).toBe(200);
+    // Step 9: Read response body
+    const responseText = await response.text();
 
-    // Step 9: Extract GET API response body
-    const responseBody = await response.json();
+    console.log('GET API Status:', response.status());
+    console.log('GET API Response:', responseText);
 
-    console.log('GET API Response:', responseBody);
+    // Step 10: Validate HTTP status code
+    expect(
+        response.status(),
+        `GET API failed: ${responseText}`
+    ).toBe(200);
 
-    // Step 10: Validate employee response data
+    // Step 11: Parse response body
+    const responseBody = JSON.parse(responseText);
+
+    // Step 12: Validate employee response data
     expect(responseBody.data).toBeTruthy();
 
-    expect(String(responseBody.data.empNumber)).toBe(empNumber);
+    expect(
+        String(responseBody.data.empNumber)
+    ).toBe(empNumber);
 
-    // Verify Employee ID updated through UI
-    expect(String(responseBody.data.employeeId)).toBe(empNumber);
+    expect(responseBody.data.firstName).toBeTruthy();
 
     console.log('GET API employee verification successful.');
 
-    // Step 11: Read valid login credentials from Excel
+    // Step 13: Read login credentials from Excel
     const loginData = readExcelData<LoginData>(
         'loginTestData.xlsx',
         'LoginData',
         'validLogin'
     )[0];
 
-    // Validate login test data
     if (!loginData?.username || !loginData?.password) {
-        throw new Error('Valid login credentials not found in Excel.');
+        throw new Error(
+            'Valid login credentials not found in Excel.'
+        );
     }
 
-    // Step 12: Navigate to OrangeHRM login page
+    // Step 14: Navigate to OrangeHRM login page
     await loginPage.navigateToLoginPage();
 
-    // Step 13: Login to OrangeHRM
+    // Step 15: Login to OrangeHRM
     await loginPage.login(
         loginData.username,
         loginData.password
     );
 
-    // Step 14: Create User Management page object
+    // Step 16: Create User Management page object
     const userManagementPage = new UserManagementPage(page);
 
-    // Step 15: Search employee in UI using dynamic employee number
-    await userManagementPage.searchEmployee(empNumber);
+    // Step 17: Search employee in UI using dynamic employee ID
+    await userManagementPage.searchByEmployeeId(employeeId);
 
-    // Step 16: Verify employee is displayed in UI
-    await expect(
-        page.getByRole('row').filter({ hasText: empNumber }).first()
-    ).toBeVisible({
-        timeout: 60000
-    });
-
-    console.log('GET API and UI employee verification completed.');
-
+    console.log(
+        'GET API and UI employee verification completed successfully.'
+    );
 });

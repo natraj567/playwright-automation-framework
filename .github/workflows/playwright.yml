@@ -3,10 +3,14 @@ name: Playwright Tests
 
 on:
   push:
-    branches: [main, master, feature_post_get_api_chaining]
+    branches:
+      - main
+      - master
 
   pull_request:
-    branches: [main, master]
+    branches:
+      - main
+      - master
 
 jobs:
   test:
@@ -20,30 +24,52 @@ jobs:
       ORANGEHRM_API_TOKEN: ${{ secrets.ORANGEHRM_API_TOKEN }}
 
     steps:
-      # Checkout repository code
+
+      # Step 1: Checkout repository
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # Setup Node.js
+      # Step 2: Setup Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: lts/*
           cache: npm
 
-      # Install project dependencies
+      # Step 3: Install dependencies
       - name: Install dependencies
         run: npm ci
 
-      # Install Playwright browsers and system dependencies
+      # Step 4: Install Playwright browsers
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps chromium
 
-      # Execute POST and GET API tests with UI verification
-      - name: Run POST and GET API Tests
-        run: npx playwright test tests/api/createEmployee.spec.ts tests/api/getEmployee.spec.ts --workers=1
+      # Step 5: Run POST Employee API
+      - name: Run POST Employee API
+        run: npx playwright test tests/api/postCreateEmployee.spec.ts --workers=1
 
-      # Upload HTML report
+      # Step 6: Verify generated employee JSON
+      - name: Verify Generated Employee JSON
+        run: |
+          echo "Checking generated employee data..."
+
+          if [ -f test-data/generatedEmployee.json ]; then
+            echo "Generated employee JSON found successfully."
+            cat test-data/generatedEmployee.json
+          else
+            echo "ERROR: Generated employee JSON not found."
+            exit 1
+          fi
+
+      # Step 7: Run GET Employee API
+      - name: Run GET Employee API
+        run: npx playwright test tests/api/getEmployee.spec.ts --workers=1
+
+      # Step 8: Run PUT Employee API
+      - name: Run PUT Employee API
+        run: npx playwright test tests/api/putEmployee.spec.ts --workers=1
+
+      # Step 9: Upload HTML report
       - name: Upload Playwright Report
         if: always()
         uses: actions/upload-artifact@v4

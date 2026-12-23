@@ -77,11 +77,18 @@ export class UserManagementLocators {
             .filter({ hasText: employeeName });
     }
 
- get saveButtons() {
-    return this.page
-        .locator('form.oxd-form')
-        .locator('.oxd-form-actions')
-        .getByRole('button', { name: 'Save', exact: true })
-        .first();
-}
+    get saveButtons() {
+        return this.page
+            .locator('form.oxd-form')
+            .locator('.oxd-form-actions')
+            .getByRole('button', { name: 'Save', exact: true })
+            .first();
+    }
+
+    employeeRowByID(employeeId: string) {
+        return this.page
+            .getByRole('row')
+            .filter({ hasText: employeeId })
+            .first();
+    }
 }

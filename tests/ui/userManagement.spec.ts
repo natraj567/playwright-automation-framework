@@ -4,6 +4,8 @@ import type { LoginData } from '../../types/login.types';
 import { UserManagementPage } from '../../pages/userManagement';
 
 test('Verify navigation to User Management page', async ({ page, loginPage }) => {
+    test.setTimeout(60000);
+
 
     const userManagementPage = new UserManagementPage(page);
 

@@ -2,33 +2,62 @@
 import { defineConfig, devices } from '@playwright/test';
 import dotenv from 'dotenv';
 
-// Load environment variables
 dotenv.config();
 
 export default defineConfig({
-  // Test directory
+
   testDir: './tests',
 
-  // Execute tests in parallel
-  fullyParallel: true,
+  // API execution is controlled by project dependencies
+  fullyParallel: false,
 
-  // HTML report
   reporter: 'html',
 
-  // Common UI configuration
   use: {
     baseURL: process.env.ORANGEHRM_UI_URL,
     trace: 'on-first-retry',
     headless: true,
   },
 
-  // Browser configuration
   projects: [
+
+    // 1. POST - Create Employee
+    {
+      name: 'POST',
+      testMatch: '**/api/postCreateEmployee.spec.ts',
+    },
+
+    // 2. GET - Verify Employee
+    {
+      name: 'GET',
+      testMatch: '**/api/getEmployee.spec.ts',
+      dependencies: ['POST'],
+    },
+
+    // 3. PUT - Update Employee
+    {
+      name: 'PUT',
+      testMatch: '**/api/putEmployee.spec.ts',
+      dependencies: ['GET'],
+    },
+
+    // 4. DELETE - Delete Employee
+    {
+      name: 'DELETE',
+      testMatch: '**/api/deleteEmployee.spec.ts',
+      dependencies: ['PUT'],
+    },
+
+    // Existing UI browser project
     {
       name: 'chromium',
+      testMatch: '**/*.spec.ts',
+      testIgnore: '**/api/**',
       use: {
         ...devices['Desktop Chrome'],
       },
     },
+
   ],
+
 });

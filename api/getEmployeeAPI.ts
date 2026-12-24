@@ -5,8 +5,10 @@ export class GetEmployeeApi {
 
     // Get Employee using GET API
 
-    async getEmployee(endpoint: string): Promise<APIResponse> {
-        const response = await this.apicontext.get(endpoint);
+    async getEmployee(endpoint: string, params?: Record<string, string | number>): Promise<APIResponse> {
+        const response = await this.apicontext.get(endpoint, {
+            params
+        });
         return response;
     }
 }

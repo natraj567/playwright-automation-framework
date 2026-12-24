@@ -47,6 +47,10 @@ export default defineConfig({
       testMatch: '**/api/deleteEmployee.spec.ts',
       dependencies: ['PUT'],
     },
+    {
+      name: 'QUERY',
+      testMatch: '**/api/queryParameter.spec.ts',
+    },
 
     // Existing UI browser project
     {

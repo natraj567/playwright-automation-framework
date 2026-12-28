@@ -1,0 +1,53 @@
+
+name: Postman API Automation
+
+on:
+  push:
+    branches:
+      - feature_postman_cicd
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  postman-api-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Postman CLI
+        run: |
+          curl -o- "https://dl-cli.pstmn.io/install/linux64.sh" | sh
+
+      - name: Download Postman Collection
+        run: |
+          curl --fail --silent --show-error \
+            --location \
+            --header "X-Api-Key: ${{ secrets.POSTMAN_API_KEY }}" \
+            "https://api.getpostman.com/collections/29753642-3c615c00-62d0-466b-bdcc-c9e92b5af373" \
+            | jq '.collection' > collection.json
+
+      - name: Download Postman Environment
+        run: |
+          curl --fail --silent --show-error \
+            --location \
+            --header "X-Api-Key: ${{ secrets.POSTMAN_API_KEY }}" \
+            "https://api.getpostman.com/environments/f414ef9c-b260-4b69-9d4b-b63140911892" \
+            | jq '.environment' > environment.json
+
+      - name: Inject OrangeHRM API Token
+        env:
+          ORANGEHRM_API_TOKEN: ${{ secrets.ORANGEHRM_API_TOKEN }}
+        run: |
+          jq --arg token "$ORANGEHRM_API_TOKEN" \
+            '(.values[] | select(.key == "access_token").value) = $token' \
+            environment.json > environment.tmp.json
+          mv environment.tmp.json environment.json
+
+      - name: Run Postman Collection
+        run: |
+          postman collection run collection.json \
+            -e environment.json

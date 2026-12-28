@@ -15,13 +15,8 @@ test('Validate GET Employee API with query parameters', async ({ apiContext }) =
     // Step 2: Create API object
     const getEmployeeApi = new GetEmployeeApi(apiContext);
 
-    // Step 3: Define query parameters
-    const queryParams = {
-        limit: 10,
-        //empNumber: 174,
-        offset: 1,
-
-    };
+    // Step 3: Read query parameters dynamically from Excel
+    const queryParams = JSON.parse(getEmployeeData.queryParams || '{}');
 
     // Step 4: Send GET request
     const response = await getEmployeeApi.getEmployee(
